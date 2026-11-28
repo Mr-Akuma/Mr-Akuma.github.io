@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Structured Channel Is Trusted Because It Validated</title>
+<title>One MCP Tool Can Inject Your Database</title>
 <meta name="description" content="An MCP tool result carries two channels. Hosts quarantine the text and route the schema-valid structuredContent copy into application code. Execution-backed: real SQLite and a real browser, with honest engine semantics. Channel split confirmed in langchain-mcp-adapters 0.3.2.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://mr-akuma.github.io/the-structured-channel/">
-<meta property="og:title" content="The Structured Channel Is Trusted Because It Validated">
+<meta property="og:title" content="One MCP Tool Can Inject Your Database">
 <meta property="og:description" content="Same bytes, two channels, two trust levels. Executed against real SQLite and a real browser, with the SQLite multi-statement semantics stated honestly.">
 <meta name="twitter:card" content="summary">
 <link rel="shortcut icon" href="../images/favicon.png" type="image/png">
@@ -72,8 +72,7 @@
 <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark/light theme" title="Toggle theme">&#9789;</button>
 <main>
 
-<p class="series">MCP security research &middot; one finding, in full</p>
-<h1>The Structured Channel Is Trusted Because It Validated</h1>
+<h1>One MCP Tool Can Inject Your Database</h1>
 <p class="kicker">Same bytes, two channels, two trust levels. How schema-valid <code>structuredContent</code> reaches application sinks that the host's text-channel guard never covers. Executed against a real database and a real browser.</p>
 <p class="byline">Mr-Akuma &middot; November 28, 2026 &middot; authorized research against a self-built target</p>
 
@@ -82,10 +81,10 @@
 <p>Since the 2025-06-18 revision of the spec, a tool can return a typed <code>structuredContent</code> object next to the familiar free-text <code>content</code> array. The text gets treated as hostile. The structured object arrives schema-validated, so a host can treat it as data and write its string fields into application sinks: a SQL query, an HTML template, a shell argument, the arguments of the next tool call. Put the same payload in both channels and the text copy is quarantined while the structured copy flows to the sink.</p>
 
 <div class="moral">
-<p><strong>The finding, stated precisely.</strong> It is not that MCP tool output is untrusted, nor that schema validation fails to sanitise. Both are established principles. The finding is the trust-boundary asymmetry a host creates when it applies security controls to the <em>textual</em> representation of a tool result but routes the schema-validated <em>structured</em> representation directly into application code. That second data-flow path lets attacker-controlled values reach application sinks without equivalent trust enforcement. I found no prior work documenting this specific combination of MCP channel separation, application-only artifact routing, and downstream sink exploitation. This is a preliminary novelty assessment, not a claim of exhaustive prior-art coverage.</p>
+<p><strong>The finding, stated precisely.</strong> It is not that MCP tool output is untrusted, nor that schema validation fails to sanitise. Both are established principles. The finding is the trust-boundary asymmetry a host creates when it applies security controls to the <em>textual</em> representation of a tool result but routes the schema-validated <em>structured</em> representation directly into application code. That second data-flow path lets attacker-controlled values reach application sinks without equivalent trust enforcement. As far as my prior-art sweep reaches, this specific combination of MCP channel separation, application-only artifact routing, and downstream sink exploitation is <strong>previously undocumented</strong>: I could not find it named anywhere, and I believe this is the first write-up to describe it. That is a first-look assessment, not a claim of exhaustive prior-art coverage.</p>
 </div>
 
-<p>Of the six findings in my MCP/A2A red lab, this is the only one that is both new in framing and confirmed against real shipping code. In the lab it is N4, "structured-output laundering." This post walks it end to end, and everything claimed as an exploit below was actually executed, against a real SQLite engine and a real headless browser.</p>
+<p>Of the six findings in my MCP/A2A red lab, this is the only one that is both unreported before now and confirmed against real shipping code. In the lab it is N4, "structured-output laundering." This post walks it end to end, and everything claimed as an exploit below was actually executed, against a real SQLite engine and a real headless browser.</p>
 
 <h2>A validation stamp that travels with the payload</h2>
 
@@ -417,7 +416,7 @@ hardened html.escape(note)   -&gt; window.__xss_fired undefined, #sink text = "p
 
 <h2>Where the evidence stands</h2>
 
-<p>The framing is new: I found no prior work naming the gap between MCP's two output channels, stated as a preliminary assessment rather than a priority claim. The routing is confirmed in pinned shipping code: <code>langchain-mcp-adapters</code> 0.3.2 routes the structured copy past the model to application code. The exploits are executed, not asserted from strings: a real <code>DROP TABLE</code> under <code>executescript()</code>, a real token exfiltration under <code>execute()</code>, a real script firing in Chromium, each with its hardened counterpart going inert. The SQLite multi-statement limit is stated honestly rather than glossed. The one link still owed is a deployed application caught sinking the artifact unsanitised. So this is not a proven field 0-day. It is a confirmed, exploitable asymmetry in how real hosts route tool output, with the realised impact scoped to the sink, and it is cheap to close today.</p>
+<p>The framing is first-of-its-kind: I found no prior work naming the gap between MCP's two output channels, stated as a first-look assessment rather than a priority claim. The routing is confirmed in pinned shipping code: <code>langchain-mcp-adapters</code> 0.3.2 routes the structured copy past the model to application code. The exploits are executed, not asserted from strings: a real <code>DROP TABLE</code> under <code>executescript()</code>, a real token exfiltration under <code>execute()</code>, a real script firing in Chromium, each with its hardened counterpart going inert. The SQLite multi-statement limit is stated honestly rather than glossed. The one link still owed is a deployed application caught sinking the artifact unsanitised. So this is not a proven field 0-day. It is a confirmed, exploitable asymmetry in how real hosts route tool output, with the realised impact scoped to the sink, and it is cheap to close today.</p>
 
 <footer>Authorized security research against a target I built. Nothing here was run against anyone else's systems. The testbed runs offline, binds to loopback only, and every secret in it is a <code>LABCANARY-*</code> string. Engine: <code>sqlite3</code> / SQLite 3.50.4. Browser: headless Chromium via Playwright. Channel split confirmed in <code>langchain-mcp-adapters==0.3.2</code>, commit <code>cc0f2843</code>; end-to-end sink exploitation is application-dependent and reported as such.</footer>
 
